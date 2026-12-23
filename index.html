@@ -6,7 +6,7 @@
 <title>Expense Tracker</title>
 <style>
   body { font-family: sans-serif; max-width: 420px; margin: auto; padding: 16px; }
-  input, button { font-size: 16px; padding: 10px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+  input, select, button { font-size: 16px; padding: 10px; margin: 4px 0; width: 100%; box-sizing: border-box; }
   li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
   li button { width: auto; }
 </style>
@@ -15,6 +15,12 @@
   <h1>Expense Tracker</h1>
   <input id="name" placeholder="What did you buy?">
   <input id="amount" type="number" placeholder="Amount (₹)">
+  <select id="category">
+    <option>Food</option>
+    <option>Travel</option>
+    <option>Bills</option>
+    <option>Other</option>
+  </select>
   <button id="add">Add</button>
   <h2>Total: ₹<span id="total">0</span></h2>
   <ul id="list"></ul>
@@ -34,7 +40,8 @@
     expenses.forEach((item, i) => {
       total += item.amount;
       const li = document.createElement("li");
-      li.textContent = item.name + " - ₹" + item.amount;
+      li.textContent = item.name + " - ₹" + item.amount +
+        (item.category ? " (" + item.category + ", " + item.date + ")" : "");
       const del = document.createElement("button");
       del.textContent = "Delete";
       del.onclick = () => { expenses.splice(i, 1); show(); };
@@ -49,7 +56,9 @@
     const name = nameBox.value.trim();
     const amount = Number(amountBox.value);
     if (!name || amount <= 0) { alert("Enter a name and an amount above 0"); return; }
-    expenses.push({ name, amount });
+    const category = document.getElementById("category").value;
+    const date = new Date().toLocaleDateString("en-IN");
+    expenses.push({ name, amount, category, date });
     nameBox.value = "";
     amountBox.value = "";
     show();
