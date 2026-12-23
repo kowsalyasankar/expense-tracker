@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Tracker</title>
+<style>
+  body { font-family: sans-serif; max-width: 420px; margin: auto; padding: 16px; }
+  input, button { font-size: 16px; padding: 10px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  li button { width: auto; }
+</style>
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+  <input id="name" placeholder="What did you buy?">
+  <input id="amount" type="number" placeholder="Amount (₹)">
+  <button id="add">Add</button>
+  <h2>Total: ₹<span id="total">0</span></h2>
+  <ul id="list"></ul>
+
+<script>
+  let expenses = [];
+  try { expenses = JSON.parse(localStorage.getItem("expenses")) || []; } catch (e) {}
+
+  const nameBox = document.getElementById("name");
+  const amountBox = document.getElementById("amount");
+
+  // Show all expenses and the total, then save them
+  function show() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    let total = 0;
+    expenses.forEach((item, i) => {
+      total += item.amount;
+      const li = document.createElement("li");
+      li.textContent = item.name + " - ₹" + item.amount;
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = () => { expenses.splice(i, 1); show(); };
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+    document.getElementById("total").textContent = Math.round(total * 100) / 100;
+    try { localStorage.setItem("expenses", JSON.stringify(expenses)); } catch (e) {}
+  }
+
+  document.getElementById("add").onclick = () => {
+    const name = nameBox.value.trim();
+    const amount = Number(amountBox.value);
+    if (!name || amount <= 0) { alert("Enter a name and an amount above 0"); return; }
+    expenses.push({ name, amount });
+    nameBox.value = "";
+    amountBox.value = "";
+    show();
+  };
+
+  show();
+</script>
+</body>
+</html>
