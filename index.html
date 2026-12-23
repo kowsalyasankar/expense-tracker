@@ -23,6 +23,7 @@
   </select>
   <button id="add">Add</button>
   <h2>Total: ₹<span id="total">0</span></h2>
+  <p id="summary"></p>
   <ul id="list"></ul>
 
 <script>
@@ -49,6 +50,13 @@
       list.appendChild(li);
     });
     document.getElementById("total").textContent = Math.round(total * 100) / 100;
+    const sums = {};
+    expenses.forEach(item => {
+      const c = item.category || "Other";
+      sums[c] = (sums[c] || 0) + item.amount;
+    });
+    document.getElementById("summary").textContent =
+      Object.entries(sums).map(([c, v]) => c + ": ₹" + Math.round(v * 100) / 100).join(" | ");
     try { localStorage.setItem("expenses", JSON.stringify(expenses)); } catch (e) {}
   }
 
